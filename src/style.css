@@ -239,3 +239,8 @@ a.card:hover .art{filter:brightness(1.12) saturate(1.1)}
 .vplay svg,.vplay span{position:relative;z-index:1}
 .vplay span{text-shadow:0 1px 6px rgba(0,0,0,.6)}
 .vgrid.one{grid-template-columns:1fr}
+
+.voice{margin:1.2em 0;padding:14px 20px;border-left:3px solid var(--accent);background:var(--bg2);border-radius:0 var(--r) var(--r) 0}
+.voice p{margin:0 0 .5em;font-size:1.06rem;line-height:1.6}
+.voice footer{font-size:.88rem;color:var(--mut)}
+.voice cite{font-style:normal}

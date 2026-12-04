@@ -7,6 +7,7 @@ from urllib.parse import quote_plus
 from content import *
 from content2 import *
 from content3 import *
+from voices import VOICES
 import art
 IDEAS = IDEAS + NEW_IDEAS
 PRACTICES = PRACTICES + NEW_PRACTICES
@@ -364,6 +365,11 @@ def build_ideas():
         rel_i = "".join('<li><a href="/ideas/%s/">%s</a></li>' % (s, esc(IDX[s]["title"])) for s in i["related"] if s != i["slug"])
         rel_p = "".join('<li><a href="/practice/%s/">%s</a> <span class="muted">(%d min)</span></li>' % (s, esc(PRX[s]["title"]), PRX[s]["minutes"]) for s in i["practices"])
         srcs = "".join("<li>%s</li>" % esc(s) for s in i["sources"])
+        vs = VOICES.get(i["slug"], [])
+        voices = ('<h2 id="voices">In their own words</h2>' + "".join(
+            '<blockquote class="voice"><p>%s</p><footer>%s, <cite>%s</cite></footer></blockquote>' % (esc(q), esc(w), esc(src))
+            for q, w, src in vs)) if vs else ""
+        voices_toc = '<li><a href="#voices">In their own words</a></li>' if vs else ""
         body = f'''
 <article>
 <div class="wrap page-head">
@@ -381,11 +387,12 @@ def build_ideas():
     <h2>Try this</h2>
     <p><a class="btn primary" href="/practice/{tr["slug"]}/">{esc(tr["title"])}</a></p>
     <h2>On this page</h2>
-    <ul class="toc">{tocli}<li><a href="#sources">Sources</a></li></ul>
+    <ul class="toc">{tocli}{voices_toc}<li><a href="#sources">Sources</a></li></ul>
     <div class="tags">{tagl}</div>
   </aside>
   <div class="prose">
     {main}
+    {voices}
     <h2 id="see-also">See also</h2>
     <ul>{rel_i}{rel_p}</ul>
     <h2 id="sources">Sources</h2>
