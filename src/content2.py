@@ -301,6 +301,14 @@ QUOTES = [
  ("Arise, awake, and stop not till the goal is reached.", "Swami Vivekananda", "after the Katha Upanishad"),
  ("Be still, and know.", "Psalm 46:10", "King James Version"),
  ("Every smallest stroke of virtue or of vice leaves its never so little scar.", "William James", "The Principles of Psychology, Habit"),
+ ("Let each man raise / The Self by Soul, not trample down his Self, / Since Soul that is Self’s friend may grow Self’s foe.", "Bhagavad Gita", "6.5–6 (Arnold)"),
+ ("The highest excellence is like (that of) water.", "Lao Tzu", "Tao Te Ching, ch. 8 (Legge)"),
+ ("All things alike go through their processes of activity, and (then) we see them return (to their original state).", "Lao Tzu", "Tao Te Ching, ch. 16 (Legge)"),
+ ("If you give birth to what’s within you, what you have within you will save you.", "Gospel of Thomas", "Saying 70 (Mattison, public domain)"),
+ ("Hearken to the reed-flute, how it complains, / Lamenting its banishment from its home.", "Rumi", "Masnavi, Book I, prologue (Whinfield)"),
+ ("The least little remembrance will always be acceptable to Him.", "Brother Lawrence", "The Practice of the Presence of God, Seventh Letter"),
+ ("All shall be well, and all shall be well, and all manner of thing shall be well.", "Julian of Norwich", "Revelations of Divine Love, ch. 27"),
+ ("It is not for thee to finish the work, nor art thou free to desist therefrom.", "Rabbi Tarfon", "Pirkei Avot 2:16 (Taylor)"),
 ]
 
 # ------------------------------------------------------------------ MYSTICS
@@ -325,6 +333,18 @@ MYSTIC_TEXTS = [
   "note": "A Stoic emperor's private notes to himself."},
  {"title": "As a Man Thinketh", "who": "James Allen", "url": "https://www.gutenberg.org/ebooks/4507",
   "note": "A short 1903 essay on thought, character, and circumstance."},
+ {"title": "The Song Celestial (Bhagavad Gita)", "who": "Edwin Arnold translation, 1885", "url": "https://www.gutenberg.org/ebooks/2388",
+  "note": "A prince freezes before a battle and gets a talk about duty, courage, and freedom from worry over results."},
+ {"title": "The Gospel of Thomas", "who": "Mark M. Mattison translation, public domain", "url": "https://www.gospels.net/thomas/",
+  "note": "114 short sayings attributed to Jesus, found in Egypt in 1945."},
+ {"title": "The Masnavi", "who": "Rumi (Whinfield translation, 1898)", "url": "https://sacred-texts.com/isl/masnavi/msn01.htm",
+  "note": "The great Sufi poem of longing, told through stories."},
+ {"title": "The Practice of the Presence of God", "who": "Brother Lawrence", "url": "https://www.gutenberg.org/ebooks/13871",
+  "note": "Letters and talks from a 17th-century monk who found God while washing pots."},
+ {"title": "Revelations of Divine Love", "who": "Julian of Norwich", "url": "https://milnepublishing.geneseo.edu/revelations/",
+  "note": "The first book in English known to be written by a woman. Hope written during the plague years."},
+ {"title": "The Sayings of the Jewish Fathers (Pirkei Avot)", "who": "Joseph I. Gorfinkle translation, 1913", "url": "https://www.gutenberg.org/ebooks/8548",
+  "note": "Short rabbinic sayings on work, learning, and how to treat people."},
 ]
 
 MYSTIC_PEOPLE = [
@@ -343,6 +363,49 @@ MYSTIC_PEOPLE = [
  ("Thich Nhat Hanh", "https://en.wikipedia.org/wiki/Thich_Nhat_Hanh", "Mindfulness and engaged Buddhism"),
  ("Ram Dass", "https://en.wikipedia.org/wiki/Ram_Dass", "Teacher of \"Be Here Now\""),
  ("Neville Goddard", "https://en.wikipedia.org/wiki/Neville_Goddard", "Mystic teacher of imagination and assumption"),
+ ("Brother Lawrence", "https://en.wikipedia.org/wiki/Brother_Lawrence", "Kitchen monk of everyday presence"),
+ ("Al-Ghazali", "https://en.wikipedia.org/wiki/Al-Ghazali", "Sufi scholar of the disciplined heart"),
+]
+
+# ------------------------------------------------------------------ A COURSE IN MIRACLES
+ACIM_INTRO = "A Course in Miracles is a 1970s spiritual text with a workbook of 365 daily lessons. Each lesson is one short idea you repeat through the day. These five work on their own, with no background needed. Take one for a day and see what it does."
+# (title, lesson, note, try it, (link url, link text) or None)
+ACIM_LESSONS = [
+ ("I am never upset for the reason I think.", "Workbook Lesson 5",
+  "The Course asks you to use this on any upset, big or small, and adds: “There are no small upsets.”",
+  "Name the feeling and what you think caused it. “I’m not angry at my boss for the reason I think.” Then wait, and notice what is underneath: tiredness, fear, an old story.",
+  ("/practice/worry-sort/", "Worry sort")),
+ ("I could see peace instead of this.", "Workbook Lesson 34",
+  "Peace starts inside, the lesson says, and works its way out into how you see everything else.",
+  "When a situation pulls you under, say: “I could see peace in this situation instead of what I now see in it.” For a general low mood or worry, use the short form. Repeat it slowly until something loosens.",
+  ("/breathe/", "Breathe")),
+ ("Love holds no grievances.", "Workbook Lesson 68",
+  "Holding a grudge feels like protection. The lesson suggests it mostly keeps you stuck, and invites you to find out how you would feel without it.",
+  "Think of one small grudge, against someone you actually like. Picture setting it down for five minutes, as an experiment. Notice how your body feels.",
+  ("/ideas/self-compassion/", "Self-compassion")),
+ ("Forgiveness is the key to happiness.", "Workbook Lesson 121",
+  "The practice here is gentle and visual, not a demand to excuse anything.",
+  "Close your eyes and picture someone who irritates you. Look for one small spark of light or goodness in them that you had not noticed. Let it grow a little. Then do the same for a friend, and last for yourself.",
+  None),
+ ("I can elect to change all thoughts that hurt.", "Workbook Lesson 284",
+  "The Course admits this may sound only partly true at first. You say it, then say it again, and over time take it more seriously.",
+  "When a painful thought loops, say the line once, then choose one kinder, truer thought to put in its place. You do not have to believe it fully yet.",
+  ("/meditate/", "Noting thoughts")),
+]
+ACIM_NOTE = "Quotations are from the 1975 first edition of A Course in Miracles, which is in the public domain."
+
+# ------------------------------------------------------------------ PRACTICES FROM THE TRADITIONS
+# (tradition, title, text, source label, source url or None, (link url, link text))
+TRADITION_PRACTICES = [
+ ("Buddhism", "The two arrows",
+  "The Buddha described pain as an arrow. Then we shoot ourselves with a second arrow: the worry, blame, and story we add on top. The first arrow happens. Next time something hurts, ask: which part is the second arrow?",
+  "Sallatha Sutta, Samyutta Nikaya 36.6", "https://suttacentral.net/sn36.6", ("/ideas/urges/", "Urges and cravings")),
+ ("Sufism", "Dhikr, or remembrance",
+  "Pick one short, kind phrase and repeat it slowly with your breath for two minutes. When your mind wanders, come back to the phrase. Sufis have practiced remembrance this way for centuries.",
+  None, None, ("/meditate/", "Meditate")),
+ ("Christian mystics", "The least little remembrance",
+  "Brother Lawrence worked in a monastery kitchen. He taught that you do not need long prayers. Turn your heart toward God, or toward what matters most to you, for one moment over the dishes or in the middle of a conversation. That small turn counts.",
+  "The Practice of the Presence of God", "https://www.gutenberg.org/ebooks/13871", ("/ideas/attention/", "Attention")),
 ]
 
 # ------------------------------------------------------------------ COMMUNITIES

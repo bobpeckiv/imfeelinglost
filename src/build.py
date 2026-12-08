@@ -14,7 +14,7 @@ PRACTICES = PRACTICES + NEW_PRACTICES
 PRODUCTS = [(n, items + EXTRA_BOOKS) if n == "Books" else (n, items) for n, items in PRODUCTS]
 
 BASE = "https://imfeelinglost.org"
-BUILD = "2026-11-10"
+BUILD = "2026-12-08"
 REVIEWED = "November 2026"
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(os.path.dirname(HERE), "site")
@@ -521,6 +521,7 @@ def build_meditate():
   <div class="script-body">
     <p><button class="btn primary" type="button" data-guide="{s["id"]}">Guide me, one line at a time</button></p>
     {paras}
+    {('<p class="small muted">%s</p>' % esc(s["origin"])) if s.get("origin") else ""}
   </div>
 </details>'''
     links = "".join('<li><a href="%s" target="_blank" rel="noopener"><b>%s</b></a><span>%s</span></li>' % (
@@ -547,6 +548,7 @@ def build_meditate():
     </div>
     <p class="center"><button class="btn primary big" id="tstart" type="button">Begin</button> <button class="btn" id="treset" type="button">Reset</button></p>
     <p class="muted center small" id="tmsg">A soft bell sounds at the start and the end. Sit however is comfortable. When the mind wanders, and it will, return to the breath.</p>
+    <p class="small muted center">Roots: breath-focused sitting, taught in the Buddha’s Anapanasati Sutta (mindfulness of breathing) and in contemplative traditions worldwide.</p>
   </section>
 
   <hr class="sep">
@@ -732,6 +734,30 @@ def build_help():
   <ul><li><b>Samaritans.</b> Call <b>116 123</b>, free, 24/7.</li></ul>
   <h2>Anywhere else</h2>
   <p><a href="https://findahelpline.com/" rel="noopener">findahelpline.com</a> lists crisis and support lines in more than 170 countries.</p>
+  <h2 id="reality">When reality feels off</h2>
+  <p>Sometimes the world feels far away, flat, or like a dream. Or it feels too loud and too full of meaning, as if everything is a sign. Both are common, and both usually pass. Your only job right now is to get back into your body and back near another person.</p>
+  <p class="note"><b>Get help right away</b> (call or text 988, or call 911) if you are thinking about hurting yourself or someone else; if you hear or see things other people do not, or feel watched, chosen, or sent messages; if you have slept very little for two or more nights and feel more and more wired; or if you took a substance and feel unsafe. None of this means something is wrong with you as a person. It means you need a human with you tonight.</p>
+  <h3>Come back to now</h3>
+  <ol>
+    <li><b>Feet on the floor.</b> Press them down. Feel the weight of your body in the chair or bed.</li>
+    <li><b>Name what is here.</b> Five things you see, four you can touch, three you hear. The <a href="/practice/grounding-54321/">5-4-3-2-1 practice</a> walks you through it.</li>
+    <li><b>Breathe out slowly.</b> A long exhale tells your body it is safe. Try the <a href="/breathe/">cyclic sigh</a>.</li>
+    <li><b>Hold something solid.</b> A warm mug, a heavy book, a pet. Notice its weight and temperature.</li>
+    <li><b>Eat and drink something.</b> A glass of water and a few bites of real food help more than you would think.</li>
+    <li><b>Reach one person.</b> Text a friend: “I’m feeling off. Can you call me or stay on the phone for a bit?”</li>
+    <li><b>Turn on the lights and keep things ordinary.</b> Dishes, a shower, a walk around the block.</li>
+  </ol>
+  <h3>Put the big ideas down for now</h3>
+  <p>Many mystical teachings say the world is a dream or the self is an illusion. On a steady day those ideas can bring real freedom. On a day when reality already feels thin, they can make it worse. Set them aside and come back when you are on solid ground. The <a href="/mystics/">mystics</a> will still be here.</p>
+  <h3>If this started after meditation, breathwork, or psychedelics</h3>
+  <p>It happens more than people talk about, and there is help that understands it.</p>
+  <ul>
+    <li><b>Stop intensive practice for a while.</b> Swap long sits and strong breathwork for walking, cooking, gardening, and time with people.</li>
+    <li><b><a href="https://cheetahhouse.org/" rel="noopener">Cheetah House</a>.</b> Information, one-on-one consultations, and support groups for meditation-related difficulties, founded by Brown University researcher Willoughby Britton.</li>
+    <li><b><a href="https://firesideproject.org/support-line" rel="noopener">Fireside Project</a>.</b> Free, confidential peer support during or after a psychedelic experience. Call or text <b>62-FIRESIDE</b> (623-473-7433), any day, 11 a.m. to 11 p.m. If you are in danger, call 911 instead.</li>
+    <li><b><a href="https://www.spiritualemergencenetwork.org/" rel="noopener">Spiritual Emergence Network</a>.</b> Connects people having intense spiritual experiences with helpers who take both the experience and their safety seriously.</li>
+  </ul>
+  <p>Later, when things have settled, tell a doctor or therapist what happened, even if it has passed. If it was frightening once, it is worth having someone in your corner who knows about it.</p>
   <h2>If it is not a crisis but you want support</h2>
   <ul>
     <li>Talk to your doctor or a licensed therapist. Many offer sliding-scale fees.</li>
@@ -742,7 +768,7 @@ def build_help():
 </div>
 '''
     write("/help/", page("/help/", "Help now", "Crisis lines and support resources if you are in distress or having thoughts of ending your life.",
-        body, search=dict(title="Help now", type="Page", summary="Crisis lines and support.", tags=["crisis", "help"], text="crisis suicide hopeless 988 emergency support helpline")))
+        body, search=dict(title="Help now", type="Page", summary="Crisis lines and support.", tags=["crisis", "help"], text="crisis suicide hopeless 988 emergency support helpline unreal dissociation derealization grounding panic spiritual emergency meditation psychedelic")))
 
 def build_search():
     body = '''
@@ -828,6 +854,18 @@ def build_mystics():
     texts = "".join('<li><a href="%s" target="_blank" rel="noopener"><b>%s</b></a><span class="by">%s</span><span>%s</span></li>' % (
         t["url"], esc(t["title"]), esc(t["who"]), esc(t["note"])) for t in MYSTIC_TEXTS)
     people = "".join('<li><a href="%s" target="_blank" rel="noopener"><b>%s</b></a><span>%s</span></li>' % (u, esc(n), esc(d)) for n, u, d in MYSTIC_PEOPLE)
+    acim = ""
+    for title, lesson, note, tryit, link in ACIM_LESSONS:
+        more = (' <a href="%s">%s</a>' % (link[0], esc(link[1]))) if link else ""
+        acim += ('<li><b>%s</b><span class="by">%s</span><span>%s</span>'
+                 '<span><b>Try it:</b> %s%s</span></li>') % (esc(title), esc(lesson), esc(note), esc(tryit), more)
+    tprac = ""
+    for trad, title, text, src, src_url, link in TRADITION_PRACTICES:
+        srcs = ""
+        if src:
+            srcs = (' <a href="%s" target="_blank" rel="noopener">%s</a>.' % (src_url, esc(src))) if src_url else " %s." % esc(src)
+        tprac += ('<li><b>%s</b><span class="by">%s</span><span>%s%s</span>'
+                  '<span><a href="%s">%s</a></span></li>') % (esc(title), esc(trad), esc(text), srcs, link[0], esc(link[1]))
     body = f"""
 <div class="wrap page-head">
   <p class="kicker">Mystics</p>
@@ -838,6 +876,13 @@ def build_mystics():
   <h2>Passages</h2>
   <p class="muted">Short quotations from public-domain translations, with their sources.</p>
   <div class="qgrid">{qc}</div>
+  <h2 style="margin-top:46px">Practices from the traditions</h2>
+  <p class="muted">Small things to try, each a few minutes long.</p>
+  <ul class="reslist">{tprac}</ul>
+  <h2 style="margin-top:46px" id="acim">A Course in Miracles</h2>
+  <p class="muted" style="max-width:62ch">{esc(ACIM_INTRO)}</p>
+  <ul class="reslist">{acim}</ul>
+  <p class="small muted">{esc(ACIM_NOTE)}</p>
   <h2 style="margin-top:46px">Listen</h2>
   <p class="muted">Full talks from teachers in the contemplative tradition.</p>
   <div class="vgrid">{"".join(vid_card(v, ("teacher", "mystic")) for v in TEACHER_VIDEOS)}</div>
@@ -851,8 +896,10 @@ def build_mystics():
 """
     for t, a, s in QUOTES:
         SEARCH.append(dict(title=a + ": " + t[:70], type="Quote", summary=s, tags=["quote", "mystic"], text=t, url="/mystics/"))
+    for title, lesson, note, tryit, link in ACIM_LESSONS:
+        SEARCH.append(dict(title="A Course in Miracles: " + title, type="Practice", summary=lesson, tags=["acim", "mystic"], text=title + " " + note + " " + tryit, url="/mystics/#acim"))
     write("/mystics/", page("/mystics/", "Mystics", "Short passages, free texts, and starting points from mystics and contemplatives across traditions.", body, section="Mystics",
-        search=dict(title="Mystics", type="Page", summary="Passages, texts, and teachers.", tags=["mystic", "quotes", "wisdom"], text="mystics buddha lao tzu stoics rumi yogananda ram dass quotes wisdom")))
+        search=dict(title="Mystics", type="Page", summary="Passages, texts, and teachers.", tags=["mystic", "quotes", "wisdom"], text="mystics buddha lao tzu stoics rumi sufi dhikr yogananda ram dass bhagavad gita gospel of thomas gnostic brother lawrence julian of norwich pirkei avot a course in miracles acim quotes wisdom")))
 
 # ===================================================================== COMMUNITY
 def build_community():

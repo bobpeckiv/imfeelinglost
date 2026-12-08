@@ -672,6 +672,7 @@ PRACTICES = [
 SCRIPTS = [
 {
 "id": "body-scan",
+"origin": "Roots: the “sweeping” practice of Burmese Theravada teachers such as U Ba Khin, brought into medicine by Jon Kabat-Zinn’s Mindfulness-Based Stress Reduction (1979).",
 "title": "Body scan",
 "minutes": "About 8 minutes",
 "lines": [
@@ -692,6 +693,7 @@ SCRIPTS = [
 },
 {
 "id": "loving-kindness",
+"origin": "Roots: metta, from the Buddha’s Karaniya Metta Sutta. The practice of widening circles, from dear ones out to all beings, is laid out in Buddhaghosa’s fifth-century Visuddhimagga.",
 "title": "Loving-kindness",
 "minutes": "About 7 minutes",
 "lines": [
@@ -708,6 +710,7 @@ SCRIPTS = [
 },
 {
 "id": "noting",
+"origin": "Roots: the labeling method of the Burmese teacher Mahasi Sayadaw (1904–1982), now used in many insight meditation centers.",
 "title": "Noting thoughts",
 "minutes": "About 6 minutes",
 "lines": [
