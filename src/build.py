@@ -9,6 +9,7 @@ from content2 import *
 from content3 import *
 from voices import VOICES
 from hope import GOOD_THINGS, GOOD_NEWS, HOPE_QUOTES, HOME_KEEPERS, HOPE_NOTES
+from serve import *
 import art
 IDEAS = IDEAS + NEW_IDEAS
 PRACTICES = PRACTICES + NEW_PRACTICES
@@ -19,7 +20,7 @@ BUILD = "2026-12-29"
 REVIEWED = "November 2026"
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(os.path.dirname(HERE), "site")
-V = "20261229"
+V = "20261229b"
 BRAND = "I’m Feeling Lost"
 
 IDX = {i["slug"]: i for i in IDEAS}
@@ -63,7 +64,7 @@ def write(path, content):
         f.write(content)
 
 NAV = [("Hope", "/hope/"), ("Why", "/why/"), ("Practice", "/practice/"), ("Library", "/library/"), ("Mystics", "/mystics/"),
-       ("Community", "/community/"), ("Journal", "/journal/"), ("Shop", "/shop/")]
+       ("Serve", "/serve/"), ("Community", "/community/"), ("Journal", "/journal/"), ("Shop", "/shop/")]
 
 MARK = ('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" '
         'stroke="currentColor" stroke-width="1.4" stroke-dasharray="40 16" stroke-linecap="round"/>'
@@ -147,7 +148,7 @@ document.documentElement.setAttribute('data-sky',m?m[1]:h<5||h>=21?'night':h<9?'
       </div>
       <div>
         <p class="foot-h">Explore</p>
-        <ul><li><a href="/">Today</a></li><li><a href="/hope/">Hope</a></li><li><a href="/why/">Why</a></li><li><a href="/library/">Library</a></li><li><a href="/mystics/">Mystics</a></li><li><a href="/community/">Community</a></li><li><a href="/search/">Search</a></li></ul>
+        <ul><li><a href="/">Today</a></li><li><a href="/hope/">Hope</a></li><li><a href="/why/">Why</a></li><li><a href="/library/">Library</a></li><li><a href="/mystics/">Mystics</a></li><li><a href="/serve/">Serve</a></li><li><a href="/community/">Community</a></li><li><a href="/search/">Search</a></li></ul>
       </div>
       <div>
         <p class="foot-h">About</p>
@@ -295,6 +296,17 @@ def build_home():
   </div>
 </section>
 
+<section class="wrap c-gold">
+  <div class="table-card">
+    {table_scene()}
+    <div class="table-in">
+      <div><h2>There’s a seat for you here</h2>
+      <p>Feeling lost can shrink the world down to just you. Being useful to somebody opens it back up, even if it’s only for ten minutes.</p></div>
+      <a class="btn primary" href="/serve/">Find a way to serve</a>
+    </div>
+  </div>
+</section>
+
 <section class="section">
   <div class="wrap two-up">
     <div class="panel has-art c-gold">
@@ -401,6 +413,7 @@ def build_hope():
   <section class="section">
     <h2>People who saw it too</h2>
     <div class="qgrid">{qc}</div>
+    <p>Want to be somebody’s good news? <a href="/serve/">Here are some small ways to start</a>.</p>
     <p class="note">If hope feels very far away right now, you don’t have to find it by yourself. <a href="/help/">Talk to someone today</a>. It’s free, and they want you to call.</p>
   </section>
 </div>
@@ -938,12 +951,13 @@ def build_library():
         ("Watch", "/watch/", "A short shelf of well-regarded talks."),
         ("Read", "/read/", "Living writers on Substack, plus free classics on Stoicism and habit."),
         ("Mystics", "/mystics/", "Short passages and free texts from contemplatives."),
+        ("Serve", "/serve/", "Small ways to be useful to somebody, and places to show up."),
         ("Community", "/community/", "Subreddits and groups where others work on the same things."),
     ]
     hub_style = {"Hope": "bloom", "Ideas": "ridges", "Practice": "bloom", "Breathe": "ripples", "Meditate": "ripples", "Watch": "waves",
-                 "Read": "orbit", "Mystics": "orbit", "Community": "bloom"}
+                 "Read": "orbit", "Mystics": "orbit", "Serve": "ridges", "Community": "bloom"}
     hub_color = {"Hope": "rose", "Ideas": "gold", "Practice": "sage", "Breathe": "teal", "Meditate": "violet", "Watch": "ember",
-                 "Read": "dusk", "Mystics": "violet", "Community": "ember"}
+                 "Read": "dusk", "Mystics": "violet", "Serve": "gold", "Community": "ember"}
     cards = "".join('<a class="card c-%s" href="%s">%s<h3>%s</h3><p>%s</p></a>' % (
         hub_color[n], u, art_img("hub-" + n.lower(), style=hub_style[n], color=hub_color[n]), n, esc(d)) for n, u, d in items)
     body = f"""
@@ -1039,6 +1053,85 @@ def build_community():
     write("/community/", page("/community/", "Community", "Subreddits and groups for discipline, quitting porn, cutting back on scrolling, and personal growth, with notes on how to use them well.", body, section="Community",
         search=dict(title="Community", type="Page", summary="Subreddits and support groups.", tags=["reddit", "support"], text="reddit subreddit getdisciplined selfimprovement selfhelp nosurf nofap pornfree support group")))
 
+# ===================================================================== SERVE
+def build_serve():
+    def links(items):
+        return '<ul class="reslist two">%s</ul>' % "".join('<li><a href="%s" target="_blank" rel="noopener"><b>%s</b></a><span>%s</span></li>' % (u, esc(n), esc(d)) for n, u, d in items)
+    sizes = "".join('<div class="size c-%s"><h3>%s</h3><ul>%s</ul></div>' % (c, esc(h), "".join("<li>%s</li>" % esc(x) for x in xs)) for h, c, xs in SERVE_SIZES)
+    tips = "".join("<li><strong>%s</strong> %s</li>" % (esc(a), esc(b)) for a, b in SERVE_TIPS)
+    srcs = "".join("<li>%s</li>" % x for x in SERVE_SOURCES)
+    body = f"""
+<div class="wrap page-head">
+  <h1>Serve something greater than yourself</h1>
+  <p class="lede">{esc(SERVE_LEDE)}</p>
+</div>
+<div class="wrap">
+  <div class="table-card">{table_scene()}<p class="table-cap">The seat in the middle is yours.</p></div>
+
+  <section class="section">
+    <h2>How much have you got today?</h2>
+    <div class="sizes">{sizes}</div>
+  </section>
+
+  <section class="serve-story">
+    <div>
+      <h2>Look them in the eye</h2>
+      <p>I’ve spent a lot of Saturday mornings at a soup kitchen in a Methodist church. Volunteers start cooking around 7 and serve at 9. Before the doors opened, the outreach director would explain how it all worked, and would always end with this:</p>
+      <blockquote class="hopeful"><p>“Just as we are feeding their bellies, we are feeding their souls too. Be sure to look them in the eye and smile from your heart.”</p></blockquote>
+      <p>It’s unbelievably powerful. I so enjoy doing this work... it’s not work. It’s a blast of energy. You smile and they smile back.</p>
+    </div>
+    <div>
+      <h2>Why it helps you too</h2>
+      <p>Researchers at Ohio State worked with 122 people who had symptoms of depression, anxiety, or stress. Some planned social activities, some worked on their negative thoughts, and some did three kind things a day, two days a week. All three groups felt better. Only the people doing kind things felt more connected to others.</p>
+      <p>A big 2023 review of the research on volunteering also found less depression among people who do it. The effect is small, and it’s hard to tell how much is the volunteering and how much is that people who feel better volunteer more. So don’t think of it as a cure. If you’re in treatment, keep going, and let this sit alongside it.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Find it where you live</h2>
+    <p class="muted">Most of us have something like this nearby. These are good places to look.</p>
+    {links(SERVE_FIND)}
+    <details class="script" style="margin-top:14px"><summary><span><b>In Austin, Texas? Here’s where I’d start</b><small>{len(SERVE_AUSTIN)} places</small></span></summary><div class="script-body">{links(SERVE_AUSTIN)}</div></details>
+  </section>
+</div>
+
+<section class="qband">
+  <div class="wrap">
+    <blockquote>
+      <p class="qbig" style="font-size:clamp(1.5rem,3.2vw,2.3rem);max-width:34ch">For I was hungry, and you gave me food to eat. I was thirsty, and you gave me drink. I was a stranger, and you took me in.</p>
+      <p class="qwho">Matthew 25:35</p>
+    </blockquote>
+    <p style="max-width:56ch;margin:0">You don’t have to believe anything first. If there’s something divine in every being, then helping any one of them is helping all of it.</p>
+  </div>
+</section>
+
+<div class="wrap">
+  <section class="section serve-story">
+    <div>
+      <h2>Do the work, then let it go</h2>
+      <p>Hindus call this path karma yoga, the path of compassionate service. You put your whole heart into the action and loosen your grip on how it turns out.</p>
+      <blockquote class="voice"><p>Therefore, thy task prescribed<br>With spirit unattached gladly perform</p><footer>Bhagavad Gita, <cite>3.19 (Arnold)</cite></footer></blockquote>
+      <p>There are two easy ways to get stuck. One is doing it to be seen. The other is needing it to be fixed. You could feed a thousand people every day for years and there would be a thousand more the day after you stopped, and that thought can drive you insane.</p>
+      <p>I can’t solve world hunger. I can spend a couple of hours a week making sure people in my town don’t go hungry. True compassion has to include your own peace.</p>
+    </div>
+    <div>
+      <h2>A few things that help</h2>
+      <ul class="tips">{tips}</ul>
+    </div>
+  </section>
+
+  <aside class="hopeful c-rose" style="margin-top:0"><h2>Receiving is part of it too</h2>
+    <p class="plain-p">Every table has two sides, and most of us sit on both in one lifetime. You don’t have to earn your place by helping. If you’re the one who needs a meal, a ride, or help with a bill, that counts as taking part.</p>
+    <p class="plain-p">In the United States, call <b>211</b> or search <a href="https://211.org/" target="_blank" rel="noopener">211.org</a> for free help nearby. The food bank finder above works for getting food as well as giving it. If you need a person to talk to, <a href="/help/">start here</a>.</p></aside>
+
+  <h2 class="src-h">Sources</h2>
+  <ul class="sources">{srcs}</ul>
+</div>
+"""
+    text = " ".join([x for _, _, xs in SERVE_SIZES for x in xs] + [n + " " + d for n, _, d in SERVE_FIND + SERVE_AUSTIN])
+    write("/serve/", page("/serve/", "Serve something greater than yourself", "Small ways to be useful to somebody when you feel lost, places to volunteer near you, and why it helps you too.", body, section="Serve",
+        search=dict(title="Serve", type="Page", summary="Small ways to be useful to somebody, and places to show up.", tags=["service", "volunteer", "kindness", "karma yoga"], text=text)))
+
 # ===================================================================== JOURNAL
 def build_journal():
     pj = json.dumps(JOURNAL_PROMPTS, ensure_ascii=False).replace("</", "<\\/")
@@ -1091,6 +1184,6 @@ if __name__ == "__main__":
         shutil.rmtree(OUT)
     os.makedirs(OUT)
     build_home(); build_hope(); build_start(); build_ideas(); build_practice(); build_breathe(); build_meditate()
-    build_why(); build_library(); build_mystics(); build_community(); build_journal(); build_watch(); build_read(); build_shop(); build_about(); build_help(); build_search(); build_404()
+    build_why(); build_library(); build_mystics(); build_serve(); build_community(); build_journal(); build_watch(); build_read(); build_shop(); build_about(); build_help(); build_search(); build_404()
     build_assets()
     print("built", len(URLS), "pages ->", OUT)
