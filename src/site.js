@@ -50,7 +50,7 @@
     var qi = dayIndex() % qs.length;
     var showQ = function () {
       var q = qs[qi];
-      qb.textContent = q[0]; $('#qwho').textContent = q[1]; $('#qsrc').textContent = q[2];
+      qb.textContent = q[0].replace(/ \/ /g, '\n'); $('#qwho').textContent = q[1]; $('#qsrc').textContent = q[2];
     };
     showQ();
     var qn = $('#qnext');
@@ -65,35 +65,103 @@
     $('#small-link').setAttribute('href', s.u);
   }
 
-  /* hero particle field */
-  var cv = $('#hero-field');
+  /* greeting that matches the visitor's time of day */
+  var gr = $('#greet'), sky = document.documentElement.getAttribute('data-sky');
+  var GREET = {
+    night: 'You’re still here. Morning is on its way.',
+    dawn: 'A whole new day, and nobody has used it yet.',
+    day: 'There’s still a lot of good left in today.',
+    dusk: 'You made it through today. That counts.'
+  };
+  if (gr && GREET[sky]) gr.textContent = GREET[sky];
+
+  /* hero sky: drifting lights, plus a handful more each time you ask for something good */
+  var cv = $('#hero-field'), release = function () {};
   if (cv && cv.getContext) {
-    var cx = cv.getContext('2d'), W, H, P = [], col = '196,161,85', run = true, raf;
+    var cx = cv.getContext('2d'), W, H, P = [], run = true, raf;
+    var cols = sky === 'night' ? ['255,244,214', '255,214,140', '190,205,255'] : ['255,255,255', '255,236,170', '255,205,190'];
+    var mote = function (o) {
+      var p = { x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.8 + .7, vx: (Math.random() - .5) * .18,
+        vy: -(Math.random() * .25 + .05), a: Math.random() * .55 + .3, p: Math.random() * 6, c: cols[Math.floor(Math.random() * 3)] };
+      for (var k in o) p[k] = o[k];
+      return p;
+    };
     var size = function () {
       var dpr = Math.min(window.devicePixelRatio || 1, 2), r = cv.getBoundingClientRect();
       W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      var a = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
-      var m = /^#([0-9a-f]{6})$/i.exec(a);
-      if (m) col = [parseInt(m[1].substr(0, 2), 16), parseInt(m[1].substr(2, 2), 16), parseInt(m[1].substr(4, 2), 16)].join(',');
-      var n = Math.round(Math.min(110, W * H / 9000)); P = [];
-      for (var i = 0; i < n; i++) P.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.6 + .4,
-        vx: (Math.random() - .5) * .15, vy: -(Math.random() * .25 + .05), a: Math.random() * .5 + .15, p: Math.random() * 6 });
+      var n = Math.round(Math.min(120, W * H / 8000)); P = [];
+      for (var i = 0; i < n; i++) P.push(mote());
     };
     var draw = function (t) {
       cx.clearRect(0, 0, W, H);
-      for (var i = 0; i < P.length; i++) {
-        var p = P[i];
-        if (!reduce) { p.x += p.vx; p.y += p.vy; if (p.y < -4) { p.y = H + 4; p.x = Math.random() * W; } if (p.x < -4) p.x = W + 4; if (p.x > W + 4) p.x = -4; }
+      P = P.filter(function (p) { return !(p.once && p.y < -20); });
+      P.forEach(function (p) {
+        if (!reduce) { p.x += p.vx; p.y += p.vy; if (!p.once && p.y < -4) { p.y = H + 4; p.x = Math.random() * W; } if (p.x < -4) p.x = W + 4; if (p.x > W + 4) p.x = -4; }
         var al = p.a * (0.6 + 0.4 * Math.sin(t / 1400 + p.p));
-        cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.2832);
-        cx.fillStyle = 'rgba(' + col + ',' + al.toFixed(3) + ')'; cx.fill();
-      }
+        if (p.once) { cx.beginPath(); cx.arc(p.x, p.y, p.r * 3, 0, 6.2832); cx.fillStyle = 'rgba(' + p.c + ',' + (al * .25).toFixed(3) + ')'; cx.fill(); }
+        cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.2832); cx.fillStyle = 'rgba(' + p.c + ',' + al.toFixed(3) + ')'; cx.fill();
+      });
       if (!reduce && run) raf = requestAnimationFrame(draw);
+    };
+    release = function (el) {
+      if (reduce) return;
+      var c = cv.getBoundingClientRect(), b = el.getBoundingClientRect();
+      for (var i = 0; i < 16; i++) P.push(mote({ once: true, x: b.left - c.left + Math.random() * b.width, y: b.top - c.top + Math.random() * 10,
+        r: Math.random() * 3 + 2, vx: (Math.random() - .5) * .9, vy: -(Math.random() * 1.3 + .7), a: .95 }));
     };
     size(); draw(0);
     window.addEventListener('resize', function () { size(); if (reduce) draw(0); });
     document.addEventListener('visibilitychange', function () {
       run = !document.hidden; if (run && !reduce) { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); }
+    });
+  }
+
+  /* tell me something good */
+  var good = json('good-data') || [], gb = $('#good-btn');
+  if (gb && good.length) {
+    var gn = Math.floor(Math.random() * good.length), gline = $('#good-line');
+    gb.addEventListener('click', function () {
+      gline.hidden = false; gline.textContent = good[gn]; gn = (gn + 1) % good.length;
+      gb.textContent = 'Another one'; release(gb);
+    });
+  }
+
+  /* the meadow: good things you plant stay in this browser */
+  var fl = $('#flowers');
+  if (fl) {
+    var petal = $('#petal'), pull = $('#unplant'), picked = -1;
+    var PET = [['#FF8E72', '#FFE066'], ['#FFFFFF', '#FFC23D'], ['#FFC23D', '#B4462F'], ['#FF9CC0', '#FFF2B8'], ['#B79BFF', '#FFE066'], ['#FF6F7D', '#5B2A5E'], ['#8FD3FF', '#FFF2B8']];
+    var mine = function () { try { var a = JSON.parse(store('ifl-good') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+    var flower = function (n) {
+      var c = PET[n % PET.length], k = [8, 6, 5][n % 3], s = '';
+      for (var j = 0; j < k; j++) s += '<ellipse cx="30" cy="15" rx="' + [5.5, 7.5, 9][n % 3] + '" ry="13" fill="' + c[0] + '" transform="rotate(' + (360 * j / k) + ' 30 28)"/>';
+      return '<svg viewBox="0 0 60 120" aria-hidden="true"><path d="M30 30Q' + (n % 2 ? 22 : 38) + ' 80 30 120" fill="none" stroke="#1F6B4C" stroke-width="4"/><path d="M30 92Q' + (n % 2 ? '46 84 50 70Q34 72 30 92' : '14 84 10 70Q26 72 30 92') + '" fill="#2F8A5F"/>' + s + '<circle cx="30" cy="28" r="7" fill="' + c[1] + '"/></svg>';
+    };
+    var add = function (text, n, own) {
+      var li = document.createElement('li'), b = document.createElement('button'), depth = (n * .377) % 1;
+      b.type = 'button'; b.innerHTML = flower(n); b.setAttribute('aria-label', (own > -1 ? 'Your flower: ' : 'Flower: ') + text);
+      li.style.left = (4 + ((n * 61.803 + 12) % 100) * .92) + '%'; li.style.bottom = (24 - depth * 22) + '%';
+      li.style.zIndex = 1 + Math.round(depth * 10); li.style.setProperty('--s', (.62 + depth * .5).toFixed(2)); li.style.setProperty('--d', (-(n * 1.7) % 6) + 's');
+      b.addEventListener('click', function () { petal.textContent = text; picked = own; pull.hidden = own < 0; });
+      li.appendChild(b); fl.appendChild(li); return li;
+    };
+    var grow = function () {
+      fl.innerHTML = '';
+      for (var i = 0; i < Math.min(13, good.length); i++) add(good[(i * 5 + 2) % good.length], i, -1);
+      mine().forEach(function (t, i) { add(String(t), i + 13, i); });
+    };
+    grow();
+    $('#plant').addEventListener('submit', function (e) {
+      e.preventDefault(); var f = $('#good'), v = f.value.trim(); if (!v) { f.focus(); return; }
+      var a = mine(); a.push(v); store('ifl-good', JSON.stringify(a));
+      if (mine().length !== a.length) { petal.textContent = 'This browser won’t let us save it, but it still happened.'; return; }
+      add(v, a.length + 12, a.length - 1).className = 'new';
+      f.value = ''; picked = a.length - 1; petal.textContent = 'Planted: ' + v; pull.hidden = false;
+    });
+    pull.addEventListener('click', function () {
+      var a = mine(); if (picked < 0 || picked >= a.length) return;
+      a.splice(picked, 1); store('ifl-good', JSON.stringify(a)); picked = -1; pull.hidden = true;
+      petal.textContent = 'Gone. There’s room for something new.'; grow();
     });
   }
 
@@ -114,10 +182,10 @@
   var pc = $('#pacer');
   if (pc) {
     var PAT = {
-      box:  { n: 'Box', note: 'Four counts in, hold, out, hold. Steady and focusing.', ph: [['Breathe in', 4, 1], ['Hold', 4, 1], ['Breathe out', 4, .6], ['Hold', 4, .6]] },
-      sigh: { n: 'Cyclic sigh', note: 'Two quick breaths in through the nose, then a long slow breath out. Often used for fast calming.', ph: [['Breathe in', 2, .85], ['Sip in more', 1, 1], ['Long breath out', 6, .6]] },
-      s478: { n: '4-7-8', note: 'In for four, hold for seven, out for eight. Skip the hold if it feels uncomfortable.', ph: [['Breathe in', 4, 1], ['Hold', 7, 1], ['Breathe out', 8, .6]] },
-      long: { n: 'Longer exhale', note: 'In for four, out for six. A gentle everyday pace.', ph: [['Breathe in', 4, 1], ['Breathe out', 6, .6]] }
+      box:  { n: 'Box', note: 'Four counts in, hold, out, hold. Steady and focusing.', ph: [['Breathe in', 4, 1], ['Hold', 4, 1], ['Breathe out', 4, .68], ['Hold', 4, .68]] },
+      sigh: { n: 'Cyclic sigh', note: 'Two quick breaths in through the nose, then a long slow breath out. Often used for fast calming.', ph: [['Breathe in', 2, .85], ['Sip in more', 1, 1], ['Long breath out', 6, .68]] },
+      s478: { n: '4-7-8', note: 'In for four, hold for seven, out for eight. Skip the hold if it feels uncomfortable.', ph: [['Breathe in', 4, 1], ['Hold', 7, 1], ['Breathe out', 8, .68]] },
+      long: { n: 'Longer exhale', note: 'In for four, out for six. A gentle everyday pace.', ph: [['Breathe in', 4, 1], ['Breathe out', 6, .68]] }
     };
     var cur = 'box', mins = 2, going = false, timer = null, tick = null, end = 0, idx = 0;
     var orb = $('#orb'), lab = $('#plabel'), cnt = $('#pcount'), btn = $('#pstart'), note = $('#pnote'), pats = $('#patterns');
@@ -139,12 +207,12 @@
     var stop = function (msg) {
       going = false; clearTimeout(timer); clearInterval(tick);
       btn.textContent = 'Start'; lab.textContent = msg || 'Ready'; cnt.textContent = '';
-      orb.style.transition = 'transform 1.2s ease-in-out'; orb.style.transform = 'scale(.6)';
+      orb.style.transition = 'transform 1.2s ease-in-out'; orb.style.transform = 'scale(.68)';
     };
     var phase = function () {
       if (!going) return;
       var p = PAT[cur].ph[idx];
-      if (idx === 0 && Date.now() >= end) { stop('Well done'); return; }
+      if (idx === 0 && Date.now() >= end) { stop('Nice. You did that.'); return; }
       lab.textContent = p[0]; var left = p[1]; cnt.textContent = left;
       orb.style.transition = reduce ? 'none' : 'transform ' + p[1] + 's ease-in-out'; orb.style.transform = 'scale(' + p[2] + ')';
       clearInterval(tick);
