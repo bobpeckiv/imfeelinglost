@@ -1,21 +1,25 @@
 # -*- coding: utf-8 -*-
-"""Generative artwork. Each item gets its own deterministic SVG, drawn from its slug."""
+"""Generative artwork. Each item gets its own deterministic SVG, drawn from its slug.
+Full-color skies, seas, meadows and night skies, so every card is its own small window."""
 import hashlib, math, random
 
+# sky top, sky middle, horizon | far land, near land | light | three petal colors
 PAL = {
-    "gold":   ("#2b2215", "#C4A155", "#EBD7A0"),
-    "ember":  ("#2b1711", "#C0603F", "#EDB08E"),
-    "dusk":   ("#161b28", "#7088BC", "#BCC9E8"),
-    "sage":   ("#142019", "#73A68B", "#BEDDC9"),
-    "violet": ("#1e1828", "#9C7FC6", "#D6C6EC"),
-    "teal":   ("#0f2120", "#52A6A2", "#A9DDD9"),
+    "gold":   (("#F9A03F", "#FFC55C", "#FFF0B8"), ("#F2803A", "#8C2F4B"), "#FFFBE3", ("#FFF6DC", "#E8486A", "#7A3FA0")),
+    "ember":  (("#6A2C7D", "#E8506A", "#FFB26B"), ("#D9446A", "#3E1B5C"), "#FFE9A8", ("#FFD15C", "#FF8FA3", "#FFF1DF")),
+    "dusk":   (("#2F6FD8", "#7DBBF5", "#FDE3C8"), ("#6C9BE0", "#1F3C8C"), "#FFF6D6", ("#FFFFFF", "#FFC94D", "#FF8A8A")),
+    "sage":   (("#58C2B4", "#A9E3B4", "#FFF3B5"), ("#6CC588", "#17644F"), "#FFFCE0", ("#FF7F6B", "#FFFFFF", "#FFC83D")),
+    "violet": (("#35247E", "#8A5BD0", "#FFA9C6"), ("#8F5FD0", "#2A1A66"), "#FFE6B0", ("#FFB4D2", "#FFD770", "#C9F0FF")),
+    "teal":   (("#0E6F8F", "#35B5B8", "#D6F7C8"), ("#2FA3B0", "#0B4567"), "#FFF4B8", ("#FFE066", "#FF8E72", "#FFFFFF")),
+    "rose":   (("#F0609A", "#FF9DB0", "#FFE7B8"), ("#EE6A97", "#7B2467"), "#FFF9DD", ("#FFFFFF", "#FFD24A", "#8E4FC9")),
 }
 
 TAG_COLOR = {
     "urges": "ember", "porn": "ember", "habits": "gold", "discipline": "gold", "change": "gold",
-    "mood": "dusk", "depression": "dusk", "energy": "dusk", "start here": "dusk",
-    "attention": "teal", "phone": "teal", "focus": "teal",
+    "mood": "dusk", "depression": "dusk", "energy": "dusk", "start here": "rose",
+    "attention": "teal", "phone": "teal", "focus": "teal", "sleep": "dusk", "journaling": "teal",
     "mindfulness": "sage", "body": "sage", "calm": "sage", "connection": "sage",
+    "self-compassion": "rose", "relationships": "rose", "procrastination": "sage",
     "meaning": "violet", "tradition": "violet", "values": "violet", "stoicism": "violet",
 }
 
@@ -35,89 +39,99 @@ def _f(x):
     return ("%.1f" % x).rstrip("0").rstrip(".")
 
 
-def _ripples(r, mid, hi):
-    cx, cy = r.uniform(.25, .75) * W, r.uniform(.3, .8) * H
-    out = []
-    for i in range(1, 16):
-        rad = i * r.uniform(15, 19)
-        op = max(.06, .7 - i * .045)
-        out.append('<circle cx="%s" cy="%s" r="%s" fill="none" stroke="%s" stroke-opacity="%s" stroke-width="%s"/>' % (
-            _f(cx), _f(cy), _f(rad), mid if i % 3 else hi, _f(op), _f(1.4 if i % 3 else .8)))
-    out.append('<circle cx="%s" cy="%s" r="5" fill="%s"/>' % (_f(cx), _f(cy), hi))
+def _mix(a, b, t):
+    ca = [int(a[i:i + 2], 16) for i in (1, 3, 5)]
+    cb = [int(b[i:i + 2], 16) for i in (1, 3, 5)]
+    return "#%02X%02X%02X" % tuple(round(x + (y - x) * t) for x, y in zip(ca, cb))
+
+
+def _sun(cx, cy, rad, light):
+    return ['<circle cx="%s" cy="%s" r="%s" fill="%s" fill-opacity="%s"/>' % (_f(cx), _f(cy), _f(rad * k), light, o)
+            for k, o in ((3.4, ".14"), (2.3, ".2"), (1.55, ".32"), (1, "1"))]
+
+
+def _band(r, base, amp, f, ph, fill):
+    """A filled, softly rolling band from `base` down to the bottom edge."""
+    pts = []
+    for x in range(0, W + 1, 16):
+        y = base + amp * math.sin(f * x + ph) + amp * .45 * math.sin(f * 2.3 * x + ph * 1.7)
+        pts.append("%s %s" % (_f(x), _f(y)))
+    return '<path d="M%sV%dH0Z" fill="%s"/>' % ("L".join(pts), H, fill)
+
+
+def _ridges(r, p):
+    sky, (far, near), light, _ = p
+    out = _sun(r.uniform(.2, .8) * W, H * r.uniform(.3, .46), r.uniform(20, 30), light)
+    for k in range(5):
+        out.append(_band(r, H * (.5 + .105 * k), 24 - k * 3, r.uniform(.009, .017), r.uniform(0, 6.28), _mix(far, near, k / 4)))
     return out
 
 
-def _waves(r, mid, hi):
-    out = []
-    n = r.randint(9, 14)
-    f = r.uniform(.012, .022)
-    amp = r.uniform(14, 30)
-    for k in range(n):
-        base = H * (.18 + .68 * k / (n - 1))
-        ph = k * r.uniform(.25, .5)
-        pts = []
-        for x in range(-10, W + 11, 10):
-            y = base + amp * math.sin(f * x + ph) * (0.6 + 0.4 * math.sin(k * .5))
-            pts.append("%s,%s" % (_f(x), _f(y)))
-        out.append('<polyline points="%s" fill="none" stroke="%s" stroke-opacity="%s" stroke-width="1.3"/>' % (
-            " ".join(pts), hi if k == n // 2 else mid, _f(.25 + .5 * (1 - abs(k - n / 2) / (n / 2)))))
+def _waves(r, p):
+    sky, (far, near), light, _ = p
+    cx, hz = r.uniform(.25, .75) * W, H * .46
+    out = _sun(cx, hz, r.uniform(26, 38), light)
+    f, ph = r.uniform(.016, .024), r.uniform(0, 6.28)
+    out.append('<rect y="%s" width="%d" height="%s" fill="%s"/>' % (_f(hz), W, _f(H - hz), _mix(far, sky[2], .35)))
+    for k in range(7):  # sun path on the water
+        w = r.uniform(20, 46) + k * 9
+        out.append('<rect x="%s" y="%s" width="%s" height="3" rx="1.5" fill="%s" fill-opacity="%s"/>' % (
+            _f(cx - w / 2 + r.uniform(-8, 8)), _f(hz + 7 + k * 8), _f(w), light, _f(.9 - k * .09)))
+    for k in range(5):
+        out.append(_band(r, H * (.6 + .085 * k), 6 + k * 1.6, f, ph + k * 1.3, _mix(far, near, .15 + k * .2)))
     return out
 
 
-def _ridges(r, mid, hi):
-    out = []
-    sx, sy = r.uniform(.2, .8) * W, H * r.uniform(.25, .4)
-    out.append('<circle cx="%s" cy="%s" r="%s" fill="%s" fill-opacity=".85"/>' % (_f(sx), _f(sy), _f(r.uniform(22, 34)), hi))
-    layers = 5
-    for k in range(layers):
-        base = H * (.5 + .1 * k)
-        pts = ["0,%d" % H]
-        x = 0
-        y = base
-        while x <= W:
-            y = base + r.uniform(-1, 1) * (34 - k * 5)
-            pts.append("%s,%s" % (_f(x), _f(y)))
-            x += r.uniform(30, 60)
-        pts.append("%d,%s" % (W, _f(y)))
-        pts.append("%d,%d" % (W, H))
-        out.append('<polygon points="%s" fill="%s" fill-opacity="%s"/>' % (" ".join(pts), mid, _f(.18 + .16 * k)))
+def _ripples(r, p):
+    sky, (far, near), light, _ = p
+    cx, cy = r.uniform(.3, .7) * W, r.uniform(.4, .7) * H
+    out, n = [], 11
+    for i in range(n, 0, -1):
+        t = i / n
+        c = _mix(light, sky[1], t / .5) if t < .5 else _mix(sky[1], near, (t - .5) / .5)
+        out.append('<ellipse cx="%s" cy="%s" rx="%s" ry="%s" fill="%s"/>' % (_f(cx), _f(cy), _f(i * 40), _f(i * 30), c))
     return out
 
 
-def _orbit(r, mid, hi):
-    cx, cy = W * r.uniform(.4, .6), H * r.uniform(.4, .6)
-    out = []
-    rot = r.uniform(-30, 30)
-    for i in range(1, 7):
-        rx, ry = 40 + i * 30, 16 + i * 13
-        out.append('<ellipse cx="%s" cy="%s" rx="%s" ry="%s" fill="none" stroke="%s" stroke-opacity="%s" transform="rotate(%s %s %s)"/>' % (
-            _f(cx), _f(cy), rx, ry, mid, _f(.6 - i * .07), _f(rot), _f(cx), _f(cy)))
-        a = r.uniform(0, 2 * math.pi)
-        px = cx + rx * math.cos(a)
-        py = cy + ry * math.sin(a)
-        c, s = math.cos(math.radians(rot)), math.sin(math.radians(rot))
-        dx, dy = px - cx, py - cy
-        out.append('<circle cx="%s" cy="%s" r="%s" fill="%s"/>' % (_f(cx + dx * c - dy * s), _f(cy + dx * s + dy * c), _f(r.uniform(2.5, 5)), hi))
-    for _ in range(40):
-        out.append('<circle cx="%s" cy="%s" r="%s" fill="%s" fill-opacity="%s"/>' % (
-            _f(r.uniform(0, W)), _f(r.uniform(0, H)), _f(r.uniform(.6, 1.6)), hi, _f(r.uniform(.2, .7))))
-    out.append('<circle cx="%s" cy="%s" r="9" fill="%s"/>' % (_f(cx), _f(cy), hi))
+def _orbit(r, p):
+    sky, (far, near), light, petals = p
+    cx, cy = W * r.uniform(.36, .64), H * r.uniform(.42, .58)
+    out = ['<rect width="%d" height="%d" fill="%s" fill-opacity=".62"/>' % (W, H, _mix(near, "#120C33", .5))]
+    for _ in range(46):
+        out.append('<circle cx="%s" cy="%s" r="%s" fill="#fff" fill-opacity="%s"/>' % (
+            _f(r.uniform(0, W)), _f(r.uniform(0, H)), _f(r.uniform(.6, 1.7)), _f(r.uniform(.35, .95))))
+    out += _sun(cx, cy, 17, light)
+    rot = math.radians(r.uniform(-24, 24))
+    for i in range(1, 6):
+        rx, ry = 30 + i * 36, 13 + i * 16
+        out.append('<ellipse cx="%s" cy="%s" rx="%s" ry="%s" fill="none" stroke="%s" stroke-opacity=".5" transform="rotate(%s %s %s)"/>' % (
+            _f(cx), _f(cy), rx, ry, sky[2], _f(math.degrees(rot)), _f(cx), _f(cy)))
+        a = r.uniform(0, 6.28)
+        dx, dy = rx * math.cos(a), ry * math.sin(a)
+        out.append('<circle cx="%s" cy="%s" r="%s" fill="%s"/>' % (
+            _f(cx + dx * math.cos(rot) - dy * math.sin(rot)), _f(cy + dx * math.sin(rot) + dy * math.cos(rot)),
+            _f(r.uniform(5, 11)), (petals + (sky[0], sky[1]))[i - 1]))
     return out
 
 
-def _bloom(r, mid, hi):
-    cx, cy = W * r.uniform(.35, .65), H * r.uniform(.4, .65)
-    n = r.choice([24, 32, 40, 48])
-    out = []
-    for i in range(n):
-        a = 2 * math.pi * i / n
-        L = (60 + 50 * abs(math.sin(i * math.pi * 3 / n))) * r.uniform(.85, 1.1)
-        out.append('<line x1="%s" y1="%s" x2="%s" y2="%s" stroke="%s" stroke-opacity="%s" stroke-width="1.2" stroke-linecap="round"/>' % (
-            _f(cx + 18 * math.cos(a)), _f(cy + 18 * math.sin(a)), _f(cx + L * math.cos(a)), _f(cy + L * math.sin(a)),
-            hi if i % 4 == 0 else mid, _f(.75 if i % 4 == 0 else .45)))
-    for k in range(3):
-        out.append('<circle cx="%s" cy="%s" r="%s" fill="none" stroke="%s" stroke-opacity=".35"/>' % (_f(cx), _f(cy), 120 + k * 26, mid))
-    out.append('<circle cx="%s" cy="%s" r="10" fill="%s"/>' % (_f(cx), _f(cy), hi))
+def _bloom(r, p):
+    sky, (far, near), light, petals = p
+    out = _sun(r.uniform(.15, .85) * W, H * r.uniform(.2, .34), r.uniform(18, 26), light)
+    out.append(_band(r, H * .62, 14, .012, r.uniform(0, 6.28), _mix(far, near, .25)))
+    out.append(_band(r, H * .76, 10, .014, r.uniform(0, 6.28), _mix(far, near, .65)))
+    n = r.randint(8, 10)
+    fl = [((i + r.uniform(.2, .8)) / n * W, H * r.uniform(.4, .74), r.uniform(9, 19), petals[i % 3]) for i in range(n)]
+    for x, y, s, c in sorted(fl, key=lambda q: q[1]):
+        bend = r.uniform(-14, 14)
+        out.append('<path d="M%s %sQ%s %s %s %d" fill="none" stroke="%s" stroke-width="3" stroke-linecap="round"/>' % (
+            _f(x), _f(y), _f(x + bend), _f(y + 60), _f(x + bend * .4), H, near))
+        k = r.choice([5, 6, 8])
+        off = r.uniform(0, 60)
+        for j in range(k):
+            out.append('<ellipse cx="%s" cy="%s" rx="%s" ry="%s" fill="%s" transform="rotate(%s %s %s)"/>' % (
+                _f(x), _f(y - s * .78), _f(s * 2.1 / k + 1), _f(s * .72), c, _f(off + 360 * j / k), _f(x), _f(y)))
+        mid = petals[(petals.index(c) + 1) % 3]
+        out.append('<circle cx="%s" cy="%s" r="%s" fill="%s"/>' % (_f(x), _f(y), _f(s * .38), mid))
     return out
 
 
@@ -126,12 +140,11 @@ STYLES = {"ripples": _ripples, "waves": _waves, "ridges": _ridges, "orbit": _orb
 
 def svg(seed, color="gold", style=None):
     r = random.Random(int(hashlib.sha1(seed.encode()).hexdigest()[:12], 16))
-    deep, mid, hi = PAL[color]
+    p = PAL[color]
     if not style:
         style = sorted(STYLES)[r.randrange(len(STYLES))]
-    shapes = STYLES[style](r, mid, hi)
-    gx, gy = _f(r.uniform(.2, .8) * 100), _f(r.uniform(.1, .5) * 100)
+    a, b, c = p[0]
     return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" preserveAspectRatio="xMidYMid slice">'
-            '<defs><radialGradient id="g" cx="%s%%" cy="%s%%" r="85%%"><stop offset="0" stop-color="%s"/>'
-            '<stop offset="1" stop-color="#0E0D0C"/></radialGradient></defs>'
-            '<rect width="%d" height="%d" fill="url(#g)"/>%s</svg>') % (W, H, gx, gy, deep, W, H, "".join(shapes))
+            '<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="%s"/>'
+            '<stop offset=".34" stop-color="%s"/><stop offset=".62" stop-color="%s"/></linearGradient></defs>'
+            '<rect width="%d" height="%d" fill="url(#g)"/>%s</svg>') % (W, H, a, b, c, W, H, "".join(STYLES[style](r, p)))

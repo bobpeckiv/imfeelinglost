@@ -457,6 +457,9 @@ JOURNAL_PROMPTS = [
  "What am I tolerating that I could change?",
  "If I were kind to myself right now, what would I do next?",
  "What is one thing I am grateful for, even a small one?",
+  "Who has been kind to me lately, and do they know I noticed?",
+  "What is something I used to worry about that turned out okay?",
+  "What am I quietly looking forward to?",
 ]
 
 # ------------------------------------------------------------------ WHY

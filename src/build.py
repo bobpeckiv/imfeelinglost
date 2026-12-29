@@ -8,23 +8,25 @@ from content import *
 from content2 import *
 from content3 import *
 from voices import VOICES
+from hope import GOOD_THINGS, GOOD_NEWS, HOPE_QUOTES, HOME_KEEPERS, HOPE_NOTES
 import art
 IDEAS = IDEAS + NEW_IDEAS
 PRACTICES = PRACTICES + NEW_PRACTICES
 PRODUCTS = [(n, items + EXTRA_BOOKS) if n == "Books" else (n, items) for n, items in PRODUCTS]
 
 BASE = "https://imfeelinglost.org"
-BUILD = "2026-12-08"
+BUILD = "2026-12-29"
 REVIEWED = "November 2026"
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(os.path.dirname(HERE), "site")
-V = "20261110"
+V = "20261229"
 BRAND = "I’m Feeling Lost"
 
 IDX = {i["slug"]: i for i in IDEAS}
 PRX = {p["slug"]: p for p in PRACTICES}
 
 def esc(s): return html.escape(s, quote=True)
+def verse(s): return esc(s).replace(" / ", "<br>")
 def strip_tags(s): return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", s)).strip()
 
 def resolve(text):
@@ -60,16 +62,22 @@ def write(path, content):
     with open(full, "w", encoding="utf-8") as f:
         f.write(content)
 
-NAV = [("Why", "/why/"), ("Practice", "/practice/"), ("Library", "/library/"), ("Mystics", "/mystics/"),
+NAV = [("Hope", "/hope/"), ("Why", "/why/"), ("Practice", "/practice/"), ("Library", "/library/"), ("Mystics", "/mystics/"),
        ("Community", "/community/"), ("Journal", "/journal/"), ("Shop", "/shop/")]
 
 MARK = ('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" '
         'stroke="currentColor" stroke-width="1.4" stroke-dasharray="40 16" stroke-linecap="round"/>'
         '<circle cx="12" cy="12" r="2.2" fill="currentColor"/></svg>')
+HILLS = ('<svg viewBox="0 0 1440 240" preserveAspectRatio="none">'
+         '<path class="h1" d="M0 120C180 40 330 60 520 110S900 20 1120 60s240 60 320 40V240H0Z"/>'
+         '<path class="h2" d="M0 170C160 110 380 130 600 160S980 90 1160 100s200 50 280 40V240H0Z"/>'
+         '<path class="h3" d="M0 190c220-40 420 30 700 10s480-60 740-10v50H0Z"/></svg>')
+HOUSE = ('<svg class="house" viewBox="0 0 60 50" aria-hidden="true"><path class="wall" d="M10 24h40v26H10z"/>'
+         '<path class="roof" d="M4 26L30 5l26 21z"/><path class="roof" d="M41 5h6v12h-6z"/><path class="lit" d="M24 31h12v12H24z"/></svg>')
 FAVICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E"
-           "%3Crect width='24' height='24' rx='6' fill='%230E0D0C'/%3E"
-           "%3Ccircle cx='12' cy='12' r='7' fill='none' stroke='%23C4A155' stroke-width='1.5' stroke-dasharray='32 12' stroke-linecap='round'/%3E"
-           "%3Ccircle cx='12' cy='12' r='2' fill='%23C4A155'/%3E%3C/svg%3E")
+           "%3Crect width='24' height='24' rx='6' fill='%232B2160'/%3E"
+           "%3Ccircle cx='12' cy='12' r='7' fill='none' stroke='%23FFC24D' stroke-width='1.5' stroke-dasharray='32 12' stroke-linecap='round'/%3E"
+           "%3Ccircle cx='12' cy='12' r='2' fill='%23FFC24D'/%3E%3C/svg%3E")
 
 def page(path, title, desc, body, section="", jsonld=None, og_type="website",
          search=None, noindex=False):
@@ -101,17 +109,19 @@ def page(path, title, desc, body, section="", jsonld=None, og_type="website",
 <meta property="og:type" content="{og_type}">
 <meta property="og:url" content="{url}">
 <meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#0E0D0C" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#F6F1E7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#17142F" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F3F6FF" media="(prefers-color-scheme: light)">
 <link rel="icon" href="{FAVICON}">
-<script>try{{var t=localStorage.getItem('ifl-theme');if(t)document.documentElement.setAttribute('data-theme',t)}}catch(e){{}}</script>
+<script>try{{var t=localStorage.getItem('ifl-theme');if(t)document.documentElement.setAttribute('data-theme',t)}}catch(e){{}}
+(function(){{var h=new Date().getHours(),m=/[?&]sky=(night|dawn|day|dusk)/.exec(location.search);
+document.documentElement.setAttribute('data-sky',m?m[1]:h<5||h>=21?'night':h<9?'dawn':h<17?'day':'dusk')}})()</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,200;0,300;0,400;0,500;0,600;1,300&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&amp;family=Young+Serif&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css?v={V}">
 {ld}
 </head>
-<body>
+<body class="s-{section.lower() or "page"}">
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="wrap bar">
@@ -127,7 +137,9 @@ def page(path, title, desc, body, section="", jsonld=None, og_type="website",
 {body}
 </main>
 <footer class="site-footer">
+  <div class="foot-hills" aria-hidden="true">{HILLS}</div>
   <div class="wrap">
+    <p class="foot-glad">Glad you’re here.</p>
     <div class="foot-grid">
       <div>
         <p class="foot-brand">{MARK}<span>{BRAND}</span></p>
@@ -135,7 +147,7 @@ def page(path, title, desc, body, section="", jsonld=None, og_type="website",
       </div>
       <div>
         <p class="foot-h">Explore</p>
-        <ul><li><a href="/">Today</a></li><li><a href="/why/">Why</a></li><li><a href="/library/">Library</a></li><li><a href="/mystics/">Mystics</a></li><li><a href="/community/">Community</a></li><li><a href="/search/">Search</a></li></ul>
+        <ul><li><a href="/">Today</a></li><li><a href="/hope/">Hope</a></li><li><a href="/why/">Why</a></li><li><a href="/library/">Library</a></li><li><a href="/mystics/">Mystics</a></li><li><a href="/community/">Community</a></li><li><a href="/search/">Search</a></li></ul>
       </div>
       <div>
         <p class="foot-h">About</p>
@@ -149,6 +161,8 @@ def page(path, title, desc, body, section="", jsonld=None, og_type="website",
 </body>
 </html>
 '''
+
+PCOLORS = ['sage', 'gold', 'dusk', 'rose', 'teal', 'ember', 'violet']
 
 def art_url(key, seed=None, color=None, style=None, tags=None):
     path = os.path.join(OUT, "assets", "art", key + ".svg")
@@ -167,9 +181,20 @@ def idea_art(i, cls="art"):
     n = [x["slug"] for x in IDEAS].index(i["slug"])
     return art_img("idea-" + i["slug"], cls=cls, tags=i["tags"], style=IDEA_STYLES[n % 4])
 
+def practice_color(p):
+    return PCOLORS[[x["slug"] for x in PRACTICES].index(p["slug"]) % len(PCOLORS)]
+
 def practice_art(p, cls="art"):
     style = "ripples" if p.get("pacer") else ("bloom" if p["minutes"] >= 5 else "waves")
-    return art_img("practice-" + p["slug"], cls=cls, style=style, tags=["calm"] if p.get("pacer") else None)
+    return art_img("practice-" + p["slug"], cls=cls, style=style, color=practice_color(p))
+
+def tiles(things):
+    return "".join('<li class="c-%s">%s</li>' % (PCOLORS[(n * 3) % 7], esc(t)) for n, t in enumerate(things))
+
+def news_item(n, item):
+    fig, text, src, url = item
+    return ('<li class="c-%s"><b>%s</b><div><p>%s</p><p class="small"><a href="%s" target="_blank" rel="noopener">%s</a></p></div></li>') % (
+        PCOLORS[(n * 3) % 7], esc(fig), esc(text), url, esc(src))
 
 def vid_card(t, tags=("talk", "video")):
     key = "v-" + (t.get("id") or t.get("list"))
@@ -197,62 +222,89 @@ def vid_card(t, tags=("talk", "video")):
 </article>"""
 
 def idea_card(i):
-    return ('<a class="card" href="/ideas/%s/" data-f="%s">' + idea_art(i) + '<span class="kicker">%s</span><h3>%s</h3><p>%s</p>'
+    return ('<a class="card c-' + art.color_for(i["tags"], i["slug"]) + '" href="/ideas/%s/" data-f="%s">' + idea_art(i) + '<span class="kicker">%s</span><h3>%s</h3><p>%s</p>'
             '<span class="meta">%d min read</span></a>') % (
         i["slug"], " ".join(re.sub(r"[^a-z0-9]+", "-", t.lower()) for t in i["tags"]),
         esc(i["tags"][0]), esc(i["title"]), esc(i["summary"]), i["read"])
 
 def practice_card(p):
     bucket = "short" if p["minutes"] < 5 else ("mid" if p["minutes"] <= 10 else "long")
-    return ('<a class="card" href="/practice/%s/" data-f="%s">' + practice_art(p) + '<span class="kicker">%d min</span><h3>%s</h3><p>%s</p>'
+    return ('<a class="card c-' + practice_color(p) + '" href="/practice/%s/" data-f="%s">' + practice_art(p) + '<span class="kicker">%d min</span><h3>%s</h3><p>%s</p>'
             '<span class="meta">%s</span></a>') % (
         p["slug"], bucket, p["minutes"], esc(p["title"]), esc(p["summary"]), esc(p["when"]))
 
 # ===================================================================== HOME
 def build_home():
     doors = [
-        ("I feel flat or low", "Momentum when motivation is gone", "/ideas/low-mood-momentum/"),
-        ("I can’t stop scrolling", "Doomscrolling and how to loosen it", "/ideas/doomscrolling/"),
-        ("I’m fighting a porn urge", "Without shame, with a plan", "/ideas/porn-and-compulsive-use/"),
-        ("I need to calm down", "Two minutes of paced breathing", "/breathe/"),
+        ("I feel flat or low", "Momentum when motivation is gone", "/ideas/low-mood-momentum/", "dusk"),
+        ("I can’t stop scrolling", "Doomscrolling and how to loosen it", "/ideas/doomscrolling/", "teal"),
+        ("I’m fighting a porn urge", "Without shame, with a plan", "/ideas/porn-and-compulsive-use/", "ember"),
+        ("I need to calm down", "Two minutes of paced breathing", "/breathe/", "sage"),
     ]
-    door_html = "".join('<li><a href="%s"><b>%s</b><span>%s</span></a></li>' % (u, esc(a), esc(b)) for a, b, u in doors)
+    door_html = "".join('<li class="c-%s"><a href="%s"><b>%s</b><span>%s</span></a></li>' % (c, u, esc(a), esc(b)) for a, b, u, c in doors)
     feat = ["low-mood-momentum", "doomscrolling", "porn-and-compulsive-use", "retention-and-discipline", "habits", "urges"]
     ideas = "".join(idea_card(IDX[s]) for s in feat)
     urls = ",".join("/ideas/%s/" % i["slug"] for i in IDEAS)
-    q0 = QUOTES[0]
-    qjson = json.dumps([list(q) for q in QUOTES], ensure_ascii=False).replace("</", "<\\/")
+    home_quotes = HOPE_QUOTES + [q for q in QUOTES if q[0].startswith(HOME_KEEPERS)]
+    q0 = home_quotes[0]
+    gjson = json.dumps(GOOD_THINGS, ensure_ascii=False).replace("</", "<\\/")
+    qjson = json.dumps([list(q) for q in home_quotes], ensure_ascii=False).replace("</", "<\\/")
     smalls = [PRX[s] for s in ["one-small-thing", "change-the-scene", "cyclic-sigh", "phone-out-of-bedroom", "phone-free-walk", "two-minute-start", "values-check", "worry-sort", "grounding-54321"]]
     sjson = json.dumps([dict(t=p["title"], s=p["summary"], u="/practice/%s/" % p["slug"]) for p in smalls], ensure_ascii=False).replace("</", "<\\/")
     body = f"""
 <section class="hero">
+  <div class="sun" aria-hidden="true"></div>
   <canvas id="hero-field" aria-hidden="true"></canvas>
   <div class="wrap hero-in">
-    <p class="kicker">Today</p>
-    <blockquote style="margin:0">
-      <p class="qbig" id="qtext">{esc(q0[0])}</p>
-      <p class="qwho" id="qwho">{esc(q0[1])}</p>
-      <p class="qsrc" id="qsrc">{esc(q0[2])}</p>
-    </blockquote>
-    <div class="row"><button class="btn" id="qnext" type="button">Another quote</button> <a class="btn" href="/mystics/">More from the mystics</a></div>
+    <h1 id="greet">You’re here. That’s a good start.</h1>
+    <p class="hero-sub">This is a free library for when you feel low, scattered, or stuck. Take what helps. There’s no rush.</p>
+    <p class="good-line" id="good-line" aria-live="polite" hidden></p>
+    <div class="row"><button class="btn sunny" id="good-btn" type="button">Tell me something good</button> <a class="btn glass" href="/start/">Start here</a></div>
+  </div>
+  <div class="hills" aria-hidden="true">{HILLS}{HOUSE}</div>
+</section>
+
+<section class="section first">
+  <div class="wrap">
+    <h2>What’s going on today?</h2>
+    <ul class="doors">{door_html}</ul>
     <div class="today-card">
       <div><p class="kicker">One small thing for today</p><b id="small-title">One small thing</b><span class="muted small" id="small-sum">Pick one tiny action tied to something you care about.</span></div>
       <a class="btn primary" id="small-link" href="/practice/one-small-thing/">Try it</a>
     </div>
-    <ul class="doors">{door_html}</ul>
+  </div>
+</section>
+
+<section class="qband">
+  <div class="wrap">
+    <blockquote>
+      <p class="qbig" id="qtext">{verse(q0[0])}</p>
+      <p class="qwho" id="qwho">{esc(q0[1])}</p>
+      <p class="qsrc" id="qsrc">{esc(q0[2])}</p>
+    </blockquote>
+    <div class="row"><button class="btn sunny" id="qnext" type="button">Another quote</button> <a class="btn glass" href="/mystics/">More from the mystics</a></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head"><h2>Meanwhile, all over the world</h2>
+      <a href="/hope/">More reasons for hope →</a></div>
+    <ul class="tiles">{tiles([GOOD_THINGS[n] for n in (0, 10, 11, 18, 7, 23)])}</ul>
+    <ul class="news">{"".join(news_item(n, GOOD_NEWS[n]) for n in (0, 3))}</ul>
   </div>
 </section>
 
 <section class="section">
   <div class="wrap two-up">
-    <div class="panel has-art">
+    <div class="panel has-art c-gold">
       {art_img("home-why", cls="panel-art", style="ridges", color="gold")}
       <p class="kicker">Why</p>
       <h2>Live on purpose</h2>
       <p class="muted">Feeds, habits, and moods choose most of our days. Intention is the quiet decision to take some of them back, starting very small.</p>
       <p><a class="btn primary" href="/why/">Read why</a></p>
     </div>
-    <div class="panel has-art">
+    <div class="panel has-art c-dusk">
       {art_img("home-for", cls="panel-art", style="ripples", color="dusk")}
       <p class="kicker">For anyone who feels stuck</p>
       <h2>You are not broken</h2>
@@ -273,14 +325,14 @@ def build_home():
 
 <section class="section">
   <div class="wrap two-up">
-    <div class="panel has-art">
+    <div class="panel has-art c-violet">
       {art_img("home-mystics", cls="panel-art", style="orbit", color="violet")}
       <p class="kicker">Mystics</p>
       <h2>Words that have lasted</h2>
       <p class="muted">Short passages and free readings from the Buddha, Lao Tzu, the Stoics, and other contemplatives.</p>
       <p><a class="btn" href="/mystics/">Open the mystics page</a></p>
     </div>
-    <div class="panel has-art">
+    <div class="panel has-art c-sage">
       {art_img("home-community", cls="panel-art", style="bloom", color="sage")}
       <p class="kicker">Community</p>
       <h2>You are not the only one</h2>
@@ -298,10 +350,64 @@ def build_home():
 </section>
 <script type="application/json" id="quotes-data">{qjson}</script>
 <script type="application/json" id="small-data">{sjson}</script>
+<script type="application/json" id="good-data">{gjson}</script>
 """
     write("/", page("/", BRAND + " — a free library for steadying yourself",
         "A free library for people who are low, scrolling too much, or stuck in habits they want out of. Ideas, practices, talks, and readings. No account, no ads.",
         body, section="Today", search=dict(title="Today", type="Page", summary="A daily quote and one small thing to try.", tags=[], text="")))
+
+# ===================================================================== HOPE
+def build_hope():
+    gjson = json.dumps(GOOD_THINGS, ensure_ascii=False).replace("</", "<\\/")
+    qc = "".join('<figure class="qcard c-%s"><p>“%s”</p><footer><b>%s</b>%s</footer></figure>' % (PCOLORS[(n * 3 + 1) % 7], verse(t), esc(a), esc(s)) for n, (t, a, s) in enumerate(HOPE_QUOTES))
+    body = f"""
+<div class="wrap page-head">
+  <h1>There is still so much good here</h1>
+  <p class="lede">Some days it’s hard to see. So we wrote some of it down. Stay as long as you like.</p>
+</div>
+<div class="wrap">
+  <section class="meadow-wrap" aria-labelledby="meadow-h">
+    <div class="meadow" id="meadow">
+      <div class="sun" aria-hidden="true"></div>
+      <div class="hills" aria-hidden="true">{HILLS}</div>
+      <ul id="flowers" aria-label="Flowers in the meadow"></ul>
+    </div>
+    <div class="meadow-panel">
+      <div>
+        <h2 id="meadow-h">Plant a good thing</h2>
+        <p class="muted">Think of one good thing from today. It can be tiny. Write it down and it grows into a flower that stays here for you.</p>
+        <form id="plant">
+          <label class="sr" for="good">One good thing</label>
+          <input id="good" maxlength="160" autocomplete="off" placeholder="The sun on my face at the bus stop">
+          <button class="btn primary" type="submit">Plant it</button>
+        </form>
+        <p class="small muted">Your flowers are saved in this browser only. Nobody else can see them.</p>
+      </div>
+      <div class="petal-card"><p id="petal" aria-live="polite">Tap a flower to see what it’s holding.</p><button class="linkish" id="unplant" type="button" hidden>Pull this one up</button></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Probably happening right now</h2>
+    <ul class="tiles">{tiles(GOOD_THINGS)}</ul>
+  </section>
+
+  <section>
+    <h2>Good news you can check</h2>
+    <p class="muted" style="max-width:62ch">Plenty is still hard, and none of this cancels that out. It’s just the part that rarely makes the feed.</p>
+    <ul class="news">{"".join(news_item(n, x) for n, x in enumerate(GOOD_NEWS))}</ul>
+  </section>
+
+  <section class="section">
+    <h2>People who saw it too</h2>
+    <div class="qgrid">{qc}</div>
+    <p class="note">If hope feels very far away right now, you don’t have to find it by yourself. <a href="/help/">Talk to someone today</a>. It’s free, and they want you to call.</p>
+  </section>
+</div>
+<script type="application/json" id="good-data">{gjson}</script>
+"""
+    write("/hope/", page("/hope/", "Hope", "Small good things, good news with sources, and a meadow where you can plant good things of your own.", body, section="Hope",
+        search=dict(title="Hope", type="Page", summary="Small good things, and good news with sources.", tags=["hope", "gratitude", "good news"], text=" ".join(GOOD_THINGS) + " " + " ".join(g[1] for g in GOOD_NEWS))))
 
 # ===================================================================== START
 def build_start():
@@ -369,6 +475,8 @@ def build_ideas():
         voices = ('<h2 id="voices">In their own words</h2>' + "".join(
             '<blockquote class="voice"><p>%s</p><footer>%s, <cite>%s</cite></footer></blockquote>' % (esc(q), esc(w), esc(src))
             for q, w, src in vs)) if vs else ""
+        hn = HOPE_NOTES.get(i["slug"])
+        hopeful = '<aside class="hopeful c-%s"><p class="kicker">The hopeful part</p><p>%s</p></aside>' % (art.color_for(i["tags"], i["slug"]), esc(hn)) if hn else ""
         voices_toc = '<li><a href="#voices">In their own words</a></li>' if vs else ""
         body = f'''
 <article>
@@ -392,6 +500,7 @@ def build_ideas():
   </aside>
   <div class="prose">
     {main}
+    {hopeful}
     {voices}
     <h2 id="see-also">See also</h2>
     <ul>{rel_i}{rel_p}</ul>
@@ -707,7 +816,7 @@ def build_about():
   <h2>How it pays for itself</h2>
   <p>The <a href="/shop/">Shop</a> page contains affiliate links. If you buy through them, the site may earn a small commission at no cost to you. There are no ads on the rest of the site, and nothing is sold on the pages that teach.</p>
   <h2>Privacy</h2>
-  <p>There are no accounts, no ads, and no analytics scripts on this site. Your light or dark theme choice, and anything you write in the journal, is saved only in your own browser. Fonts load from Google Fonts. Embedded videos load from YouTube only when you press play, in privacy-enhanced mode, and outbound links go to other sites with their own policies.</p>
+  <p>There are no accounts, no ads, and no analytics scripts on this site. Your light or dark theme choice, and anything you write in the journal or plant in the meadow, is saved only in your own browser. Fonts load from Google Fonts. Embedded videos load from YouTube only when you press play, in privacy-enhanced mode, and outbound links go to other sites with their own policies.</p>
 </div>
 '''
     write("/about/", page("/about/", "About", "What this library is, how it is written, how it pays for itself, and what it is not.",
@@ -821,6 +930,7 @@ def build_why():
 # ===================================================================== LIBRARY HUB
 def build_library():
     items = [
+        ("Hope", "/hope/", "Good things, good news with sources, and a meadow you can plant yourself."),
         ("Ideas", "/ideas/", "%d plain-language articles on habits, urges, mood, attention, and meaning." % len(IDEAS)),
         ("Practice", "/practice/", "%d short exercises you can try in minutes." % len(PRACTICES)),
         ("Breathe", "/breathe/", "A visual pacer for box breathing, cyclic sighing, and longer exhales."),
@@ -830,12 +940,12 @@ def build_library():
         ("Mystics", "/mystics/", "Short passages and free texts from contemplatives."),
         ("Community", "/community/", "Subreddits and groups where others work on the same things."),
     ]
-    hub_style = {"Ideas": "ridges", "Practice": "bloom", "Breathe": "ripples", "Meditate": "ripples", "Watch": "waves",
+    hub_style = {"Hope": "bloom", "Ideas": "ridges", "Practice": "bloom", "Breathe": "ripples", "Meditate": "ripples", "Watch": "waves",
                  "Read": "orbit", "Mystics": "orbit", "Community": "bloom"}
-    hub_color = {"Ideas": "gold", "Practice": "sage", "Breathe": "teal", "Meditate": "violet", "Watch": "ember",
-                 "Read": "dusk", "Mystics": "violet", "Community": "gold"}
-    cards = "".join('<a class="card" href="%s">%s<h3>%s</h3><p>%s</p></a>' % (
-        u, art_img("hub-" + n.lower(), style=hub_style[n], color=hub_color[n]), n, esc(d)) for n, u, d in items)
+    hub_color = {"Hope": "rose", "Ideas": "gold", "Practice": "sage", "Breathe": "teal", "Meditate": "violet", "Watch": "ember",
+                 "Read": "dusk", "Mystics": "violet", "Community": "ember"}
+    cards = "".join('<a class="card c-%s" href="%s">%s<h3>%s</h3><p>%s</p></a>' % (
+        hub_color[n], u, art_img("hub-" + n.lower(), style=hub_style[n], color=hub_color[n]), n, esc(d)) for n, u, d in items)
     body = f"""
 <div class="wrap page-head">
   <p class="kicker">Library</p>
@@ -850,7 +960,7 @@ def build_library():
 # ===================================================================== MYSTICS
 def build_mystics():
     intro = "".join("<p>%s</p>" % esc(p) for p in MYSTIC_INTRO)
-    qc = "".join('<figure class="qcard" style="margin:0 0 16px"><p>“%s”</p><footer><b>%s</b>%s</footer></figure>' % (esc(t), esc(a), esc(s)) for t, a, s in QUOTES)
+    qc = "".join('<figure class="qcard" style="margin:0 0 16px"><p>“%s”</p><footer><b>%s</b>%s</footer></figure>' % (verse(t), esc(a), esc(s)) for t, a, s in QUOTES + HOPE_QUOTES)
     texts = "".join('<li><a href="%s" target="_blank" rel="noopener"><b>%s</b></a><span class="by">%s</span><span>%s</span></li>' % (
         t["url"], esc(t["title"]), esc(t["who"]), esc(t["note"])) for t in MYSTIC_TEXTS)
     people = "".join('<li><a href="%s" target="_blank" rel="noopener"><b>%s</b></a><span>%s</span></li>' % (u, esc(n), esc(d)) for n, u, d in MYSTIC_PEOPLE)
@@ -894,7 +1004,7 @@ def build_mystics():
   <p class="note" style="margin-top:34px">Take what helps and leave the rest. Mystic writing can steady you, but it works best beside sleep, movement, good friends, and professional care when you need it. If things feel heavy, see <a href="/help/">help now</a>.</p>
 </div>
 """
-    for t, a, s in QUOTES:
+    for t, a, s in QUOTES + HOPE_QUOTES:
         SEARCH.append(dict(title=a + ": " + t[:70], type="Quote", summary=s, tags=["quote", "mystic"], text=t, url="/mystics/"))
     for title, lesson, note, tryit, link in ACIM_LESSONS:
         SEARCH.append(dict(title="A Course in Miracles: " + title, type="Practice", summary=lesson, tags=["acim", "mystic"], text=title + " " + note + " " + tryit, url="/mystics/#acim"))
@@ -940,7 +1050,7 @@ def build_journal():
 </div>
 <div class="wrap narrow" style="padding-bottom:64px">
   <p class="kicker" style="margin-bottom:.4em">A prompt</p>
-  <p id="jprompt" style="font-size:1.25rem;font-weight:300"></p>
+  <p id="jprompt" style="font-size:1.25rem"></p>
   <p><button class="btn" id="jnew" type="button">Another prompt</button></p>
   <label class="sr" for="jtext">Your entry</label>
   <textarea class="jtext" id="jtext" placeholder="Write whatever is true."></textarea>
@@ -980,7 +1090,7 @@ if __name__ == "__main__":
     if os.path.exists(OUT):
         shutil.rmtree(OUT)
     os.makedirs(OUT)
-    build_home(); build_start(); build_ideas(); build_practice(); build_breathe(); build_meditate()
+    build_home(); build_hope(); build_start(); build_ideas(); build_practice(); build_breathe(); build_meditate()
     build_why(); build_library(); build_mystics(); build_community(); build_journal(); build_watch(); build_read(); build_shop(); build_about(); build_help(); build_search(); build_404()
     build_assets()
     print("built", len(URLS), "pages ->", OUT)
