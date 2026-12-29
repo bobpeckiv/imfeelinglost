@@ -1126,7 +1126,6 @@ def build_serve():
 
   <h2 class="src-h">Sources</h2>
   <ul class="sources">{srcs}</ul>
-  <p class="small muted">Adapted from <a href="https://originalsinisalie.com/serve/">the Serve guide at Original Sin Is A Lie</a>.</p>
 </div>
 """
     text = " ".join([x for _, _, xs in SERVE_SIZES for x in xs] + [n + " " + d for n, _, d in SERVE_FIND + SERVE_AUSTIN])

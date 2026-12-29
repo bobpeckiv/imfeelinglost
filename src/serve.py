@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Words and links for /serve/. Adapted from originalsinisalie.com/serve.
+"""Words and links for /serve/.
 Edit the words here and rebuild."""
 
 SERVE_LEDE = "When you feel lost, it can help to be useful to somebody. You don’t have to be doing well first, and you don’t have to fix the world. Just bring what you’ve got today."
