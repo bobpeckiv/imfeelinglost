@@ -21,7 +21,7 @@
 }
 /* every part of the site has its own color; c-* does the same for single cards */
 .s-hope,.c-rose{--accent:var(--rose);--wash:var(--w-rose)}
-.s-why,.s-shop,.c-gold{--accent:var(--gold);--wash:var(--w-gold)}
+.s-why,.s-shop,.s-serve,.c-gold{--accent:var(--gold);--wash:var(--w-gold)}
 .s-practice,.c-sage{--accent:var(--sage);--wash:var(--w-sage)}
 .s-library,.c-dusk{--accent:var(--dusk);--wash:var(--w-dusk)}
 .s-mystics,.c-violet{--accent:var(--violet);--wash:var(--w-violet)}
@@ -332,3 +332,29 @@ a.card:hover .art{filter:brightness(1.12) saturate(1.1)}
 .voice p{margin:0 0 .6em;font-family:var(--display);font-size:1.12rem;line-height:1.55}
 .voice footer{font-size:.88rem;color:var(--mut)}
 .voice cite{font-style:normal}
+
+/* ---------- serve ---------- */
+.table-card{border-radius:var(--r);overflow:hidden;background:var(--wash)}
+.table-scene{display:block;width:100%;height:clamp(230px,36vw,400px)}
+.table-cap{margin:0;padding:16px 28px;font-family:var(--display);font-size:1.15rem}
+.table-in{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between;padding:28px}
+.table-in>div{flex:1 1 320px;max-width:60ch}
+.table-in h2{margin-bottom:.3em}
+.table-in p{margin:0}
+.steam{animation:steam 4s ease-in-out infinite}
+@keyframes steam{0%{transform:translateY(5px);opacity:0}45%{opacity:.85}100%{transform:translateY(-9px);opacity:0}}
+.sizes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
+.size{padding:26px 28px;border-radius:var(--r);background:var(--wash)}
+.size h3{font-size:1.5rem}
+.size ul{margin:0;padding-left:1.1em}
+.size li{margin-bottom:.6em}
+.serve-story{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:32px 56px}
+.serve-story .hopeful{margin:1.4em 0}
+.tips{padding-left:1.1em;margin:0}
+.tips li{margin-bottom:.8em}
+.reslist.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}
+.script-body .reslist{margin:6px 0 12px}
+.hopeful .plain-p,.hopeful .plain-p:last-child{font-family:var(--font);font-size:1rem;line-height:1.65;max-width:68ch}
+.hopeful .plain-p a{color:inherit}
+.src-h{font-size:1.25rem;margin-top:2.4em}
+.script summary small{white-space:nowrap}

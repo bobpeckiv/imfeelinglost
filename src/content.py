@@ -426,6 +426,7 @@ IDEAS = [
 <li>Send one message to someone you have not spoken to in a while. It does not need to be clever.</li>
 <li>Ask one real question and listen to the whole answer.</li>
 <li>Show up repeatedly to the same place. Friendship tends to grow from repeated, low-pressure contact: a class, a group, a regular walk.</li>
+<li>Help with something. Working beside people is an easy way to meet them, and the <a href="/serve/">Serve</a> page has places to start.</li>
 <li>Be the one who suggests a specific plan. "Coffee Saturday at ten?" beats "we should catch up."</li>
 <li>Let yourself be seen a little. Brené Brown's talk on vulnerability, in the <a href="/watch/">Watch</a> section, is a good companion.</li>
 </ul>
